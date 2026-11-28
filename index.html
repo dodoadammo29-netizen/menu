@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chicken Balalm - قسم الفتات</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --poster-orange: #df5b16;
+            --gold-pill: #f6b91d;
+            --brand-red: #8e1d13;
+            --accent-orange: #e85d15;
+            --text-dark: #1c1c1c;
+            --text-muted: #666666;
+            --card-bg: #ffffff;
+            --border-soft: #ece6df;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            padding-bottom: 105px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .poster-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            background: var(--poster-orange);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .poster-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+
+        .hotspot {
+            position: absolute;
+            background: transparent;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.12s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hotspot:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .hotspot:active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(0.99);
+        }
+
+        .sold-overlay {
+            display: none;
+            width: 100%;
+            height: 100%;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.52);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            pointer-events: none;
+        }
+
+        .hotspot.sold-out {
+            cursor: not-allowed;
+        }
+
+        .hotspot.sold-out:hover,
+        .hotspot.sold-out:active {
+            background: transparent;
+            transform: none;
+        }
+
+        .hotspot.sold-out .sold-overlay {
+            display: flex;
+        }
+
+        .sold-x-big {
+            font-size: 2.35rem;
+            font-weight: 900;
+            line-height: 0.95;
+            color: #ff2414;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+        }
+
+        .sold-text-red {
+            font-size: 1.05rem;
+            font-weight: 900;
+            line-height: 1.15;
+            color: #ff2414;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 2px 10px;
+            border-radius: 8px;
+            margin-top: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        .spot-smoky { top: 18%; left: 5%; width: 43%; height: 17%; }
+        .spot-sriracha { top: 18%; right: 5%; width: 43%; height: 17%; }
+        .spot-sweet-chili { top: 36%; left: 5%; width: 43%; height: 17%; }
+        .spot-bbq { top: 36%; right: 5%; width: 43%; height: 17%; }
+        .spot-ranch { top: 54%; left: 18%; width: 64%; height: 20%; }
+        .spot-cheddar-chili { top: 75%; left: 18%; width: 64%; height: 21%; }
+
+        .bottom-dock {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 476px;
+            z-index: 150;
+        }
+
+        .gold-bar {
+            background: linear-gradient(180deg, #ffca28 0%, var(--gold-pill) 100%);
+            color: var(--text-dark);
+            border-radius: 999px;
+            padding: 8px 10px 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(255, 240, 170, 0.65);
+        }
+
+        .bar-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+
+        .bar-stat-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bar-divider {
+            width: 1.5px;
+            height: 18px;
+            background: rgba(28, 28, 28, 0.25);
+        }
+
+        .bar-confirm-btn {
+            background: linear-gradient(180deg, #f3701e 0%, #d44b0c 100%);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(180, 55, 5, 0.35);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+
+        .bar-confirm-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .bar-confirm-btn:active {
+            transform: scale(0.97);
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 250;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+            max-height: 94vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-hero {
+            position: relative;
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 360px;
+            background: var(--poster-orange);
+            overflow: hidden;
+        }
+
+        .item-hero img {
+            width: 100%;
+            height: 100%;
+            min-height: 360px;
+            max-height: 440px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            image-rendering: -webkit-optimize-contrast;
+        }
+
+        .circle-close {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .item-sheet {
+            background: var(--card-bg);
+            border-radius: 24px 24px 0 0;
+            margin-top: -22px;
+            position: relative;
+            z-index: 2;
+            padding: 16px 18px 18px;
+        }
+
+        .item-top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .item-name-top {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .item-price-top {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent-orange);
+            white-space: nowrap;
+        }
+
+        .stepper-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .stepper-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 18px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border-soft);
+            background: #faf8f5;
+        }
+
+        .stepper-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: var(--accent-orange);
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: bold;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .stepper-num {
+            font-size: 1.15rem;
+            font-weight: 800;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .primary-pill-btn {
+            width: 100%;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #dc4716 0%, #a9280b 100%);
+            color: #fff;
+            font-size: 1.02rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(169, 40, 11, 0.3);
+        }
+
+        .receipt-card {
+            background: #fff;
+            color: var(--text-dark);
+            width: 100%;
+            max-width: 410px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+        }
+
+        .receipt-header {
+            background: linear-gradient(135deg, #9e2212 0%, #e05b16 100%);
+            color: #fff;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .receipt-header h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .receipt-sub {
+            font-size: 0.82rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .receipt-body {
+            padding: 18px 20px 22px;
+        }
+
+        .receipt-items {
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #faf7f4;
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 11px 14px;
+        }
+
+        .receipt-item-title {
+            font-weight: 800;
+            font-size: 0.98rem;
+            color: var(--text-dark);
+        }
+
+        .receipt-item-meta {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .receipt-item-total {
+            font-weight: 800;
+            color: var(--accent-orange);
+            font-size: 0.98rem;
+            white-space: nowrap;
+        }
+
+        .receipt-summary-box {
+            border-top: 2px dashed #e2dad2;
+            padding-top: 14px;
+            margin-bottom: 16px;
+        }
+
+        .receipt-total-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--brand-red);
+        }
+
+        .receipt-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-secondary-soft {
+            flex: 1;
+            padding: 13px;
+            border-radius: 14px;
+            border: 1.5px solid #ddd4cb;
+            background: #fff;
+            color: #333;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .btn-confirm-clean {
+            flex: 1.6;
+            padding: 13px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(180deg, #1ea05c 0%, #147a44 100%);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(20, 122, 68, 0.28);
+        }
+
+        .status-banner {
+            display: none;
+            background: #edf9f2;
+            border: 1px solid #9fdcb9;
+            color: #12693a;
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .status-banner.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="poster-wrap">
+        <img src="47265.jpg" alt="قسم الفتات" class="poster-img" onerror="this.src=makeFallback('قسم الفتات')">
+
+        <button type="button" class="hotspot spot-smoky" data-item-key="smoky" aria-label="فتة سموكي" onclick="openItem('smoky')">
+            <span class="sold-overlay"><span class="sold-x-big">✕</span><span class="sold-text-red">نفذ</span></span>
+        </button>
+        <button type="button" class="hotspot spot-sriracha" data-item-key="sriracha" aria-label="فتة سيراتشا" onclick="openItem('sriracha')">
+            <span class="sold-overlay"><span class="sold-x-big">✕</span><span class="sold-text-red">نفذ</span></span>
+        </button>
+        <button type="button" class="hotspot spot-sweet-chili" data-item-key="sweet-chili" aria-label="فتة سويت شيلي" onclick="openItem('sweet-chili')">
+            <span class="sold-overlay"><span class="sold-x-big">✕</span><span class="sold-text-red">نفذ</span></span>
+        </button>
+        <button type="button" class="hotspot spot-bbq" data-item-key="bbq" aria-label="فتة باربيكيو" onclick="openItem('bbq')">
+            <span class="sold-overlay"><span class="sold-x-big">✕</span><span class="sold-text-red">نفذ</span></span>
+        </button>
+        <button type="button" class="hotspot spot-ranch" data-item-key="ranch" aria-label="فتة رانش" onclick="openItem('ranch')">
+            <span class="sold-overlay"><span class="sold-x-big">✕</span><span class="sold-text-red">نفذ</span></span>
+        </button>
+        <button type="button" class="hotspot spot-cheddar-chili" data-item-key="cheddar-chili" aria-label="فتة شيدر سويت شيلي" onclick="openItem('cheddar-chili')">
+            <span class="sold-overlay"><span class="sold-x-big">✕</span><span class="sold-text-red">نفذ</span></span>
+        </button>
+    </div>
+
+    <div class="bottom-dock">
+        <div class="gold-bar">
+            <div class="bar-stats">
+                <span class="bar-stat-item">
+                    <span>عدد الوجبات:</span>
+                    <strong id="barCount">0</strong>
+                </span>
+                <span class="bar-divider"></span>
+                <span class="bar-stat-item">
+                    <span>الاجمالي:</span>
+                    <strong id="barTotal">0 جنيه</strong>
+                </span>
+            </div>
+            <button type="button" class="bar-confirm-btn" onclick="openReceipt()">
+                <span>🛒</span>
+                <span>تأكيد الطلب</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="itemModal" onclick="backdropClose(event, 'itemModal')">
+        <div class="item-card">
+            <div class="item-hero">
+                <button type="button" class="circle-close" onclick="closeModal('itemModal')">✕</button>
+                <img id="mImg" src="" alt="">
+            </div>
+            <div class="item-sheet">
+                <div class="item-top-meta">
+                    <div class="item-name-top" id="mTitle">الصنف</div>
+                    <div class="item-price-top" id="mPrice">170 ج.م</div>
+                </div>
+
+                <div class="stepper-wrap">
+                    <div class="stepper-pill">
+                        <button type="button" class="stepper-btn" onclick="changeQty(-1)">-</button>
+                        <span class="stepper-num" id="mQty">1</span>
+                        <button type="button" class="stepper-btn" onclick="changeQty(1)">+</button>
+                    </div>
+                </div>
+
+                <button type="button" class="primary-pill-btn" onclick="addItemToCart()">🛒 أضف إلى السلة</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="receiptModal" onclick="backdropClose(event, 'receiptModal')">
+        <div class="receipt-card">
+            <div class="receipt-header">
+                <div>
+                    <h2>ملخص الطلب</h2>
+                    <div class="receipt-sub">Chicken Balalm • قسم الفتات</div>
+                </div>
+                <button type="button" class="circle-close" style="position: static;" onclick="closeModal('receiptModal')">✕</button>
+            </div>
+
+            <div class="receipt-body">
+                <div class="status-banner" id="orderConfirmedBanner">
+                    تم إرسال طلبك للكاشير بنجاح • رقم الطلب <span id="orderCode">#101</span>
+                </div>
+
+                <div class="receipt-items" id="receiptList"></div>
+
+                <div class="receipt-summary-box">
+                    <div class="receipt-total-line">
+                        <span>الإجمالي المستحق</span>
+                        <span id="receiptTotal">0 جنيه</span>
+                    </div>
+                </div>
+
+                <div class="receipt-actions" id="receiptActions">
+                    <button type="button" class="btn-secondary-soft" onclick="closeModal('receiptModal')">إضافة المزيد</button>
+                    <button type="button" class="btn-confirm-clean" id="submitOrderBtn" onclick="submitReceiptOrder()">تأكيد الطلب</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATtugB3dYHnzb7Y5KprFOVp-b-0A4g47Q",
+            authDomain: "chicken-balalm-2e12f.firebaseapp.com",
+            databaseURL: "https://chicken-balalm-2e12f-default-rtdb.firebaseio.com",
+            projectId: "chicken-balalm-2e12f",
+            storageBucket: "chicken-balalm-2e12f.firebasestorage.app",
+            messagingSenderId: "1020516755364",
+            appId: "1:1020516755364:web:b9c74611cbf75e57bac331",
+            measurementId: "G-SJCCY2TD2Z"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const ordersRef = ref(db, "orders");
+        const menuStatusRef = ref(db, "menuStatus");
+
+        const itemsData = {
+            'smoky': { title: 'فتة سموكي', price: 170, img: '47264.jpg' },
+            'sriracha': { title: 'فتة سيراتشا', price: 170, img: '47262.jpg' },
+            'sweet-chili': { title: 'فتة سويت شيلي', price: 170, img: '47261.jpg' },
+            'bbq': { title: 'فتة باربيكيو', price: 170, img: '47260.jpg' },
+            'ranch': { title: 'فتة رانش', price: 170, img: '47259.jpg' },
+            'cheddar-chili': { title: 'فتة شيدر سويت شيلي', price: 170, img: '47265.jpg' }
+        };
+
+        let currentActiveKey = null;
+        let currentQty = 1;
+        let cart = {};
+
+        function getQrTableNumber() {
+            const params = new URLSearchParams(window.location.search);
+            const rawTable = (params.get("table") || "").trim();
+            return rawTable || "1";
+        }
+
+        window.makeFallback = function(label) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="400" viewBox="0 0 500 400">
+                <rect width="500" height="400" fill="#df5b16"/>
+                <rect x="25" y="25" width="450" height="350" rx="22" fill="#8e1d13"/>
+                <text x="250" y="195" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="bold" font-family="Tahoma, Arial, sans-serif">${label}</text>
+                <text x="250" y="235" text-anchor="middle" fill="#ffd89b" font-size="18" font-family="Tahoma, Arial, sans-serif">170 جنيه</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        };
+
+        onValue(menuStatusRef, (snapshot) => {
+            const status = snapshot.val() || {};
+            Object.keys(itemsData).forEach(key => {
+                const btn = document.querySelector(`.hotspot[data-item-key="${key}"]`);
+                if (btn) {
+                    if (status[key] === true) {
+                        btn.classList.add('sold-out');
+                    } else {
+                        btn.classList.remove('sold-out');
+                    }
+                }
+            });
+        });
+
+        window.openItem = function(key) {
+            const btn = document.querySelector(`.hotspot[data-item-key="${key}"]`);
+            if (btn && btn.classList.contains('sold-out')) return;
+
+            currentActiveKey = key;
+            currentQty = 1;
+            const data = itemsData[key];
+            
+            document.getElementById('mTitle').innerText = data.title;
+            document.getElementById('mPrice').innerText = data.price + ' ج.م';
+            document.getElementById('mQty').innerText = currentQty;
+            
+            const imgEl = document.getElementById('mImg');
+            imgEl.src = data.img;
+            imgEl.onerror = () => { imgEl.src = makeFallback(data.title); };
+
+            document.getElementById('itemModal').classList.add('show');
+        };
+
+        window.changeQty = function(delta) {
+            currentQty = Math.max(1, currentQty + delta);
+            document.getElementById('mQty').innerText = currentQty;
+        };
+
+        window.addItemToCart = function() {
+            if (!currentActiveKey) return;
+            cart[currentActiveKey] = (cart[currentActiveKey] || 0) + currentQty;
+            updateDock();
+            closeModal('itemModal');
+        };
+
+        function updateDock() {
+            let totalCount = 0;
+            let totalPrice = 0;
+            Object.keys(cart).forEach(key => {
+                const q = cart[key];
+                totalCount += q;
+                totalPrice += q * itemsData[key].price;
+            });
+            document.getElementById('barCount').innerText = totalCount;
+            document.getElementById('barTotal').innerText = totalPrice + ' جنيه';
+        }
+
+        window.openReceipt = function() {
+            const keys = Object.keys(cart);
+            if (keys.length === 0) {
+                alert('سلتك فارغة، اختر بعض الوجبات أولاً.');
+                return;
+            }
+
+            const listEl = document.getElementById('receiptList');
+            listEl.innerHTML = '';
+            let grandTotal = 0;
+
+            keys.forEach(key => {
+                const q = cart[key];
+                const item = itemsData[key];
+                const itemTotal = q * item.price;
+                grandTotal += itemTotal;
+
+                const row = document.createElement('div');
+                row.className = 'receipt-row';
+                row.innerHTML = `
+                    <div>
+                        <div class="receipt-item-title">${item.title}</div>
+                        <div class="receipt-item-meta">${q} × ${item.price} ج.م</div>
+                    </div>
+                    <div class="receipt-item-total">${itemTotal} جنيه</div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('receiptTotal').innerText = grandTotal + ' جنيه';
+            document.getElementById('orderConfirmedBanner').classList.remove('show');
+            document.getElementById('receiptActions').style.display = 'flex';
+            document.getElementById('receiptModal').classList.add('show');
+        };
+
+        window.submitReceiptOrder = function() {
+            const btn = document.getElementById('submitOrderBtn');
+            btn.disabled = true;
+            btn.innerText = 'جاري الإرسال...';
+
+            const itemsPayload = {};
+            Object.keys(cart).forEach(key => {
+                itemsPayload[key] = {
+                    title: itemsData[key].title,
+                    price: itemsData[key].price,
+                    qty: cart[key]
+                };
+            });
+
+            const now = new Date();
+            const payload = {
+                table: getQrTableNumber(),
+                time: now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+                createdAt: Date.now(),
+                items: itemsPayload
+            };
+
+            push(ordersRef, payload).then((res) => {
+                const code = '#' + res.key.slice(-4).toUpperCase();
+                document.getElementById('orderCode').innerText = code;
+                document.getElementById('orderConfirmedBanner').classList.add('show');
+                document.getElementById('receiptActions').style.display = 'none';
+                cart = {};
+                updateDock();
+            }).catch(err => {
+                alert('حدث خطأ أثناء إرسال الطلب: ' + err.message);
+                btn.disabled = false;
+                btn.innerText = 'تأكيد الطلب';
+            });
+        };
+
+        window.closeModal = function(id) {
+            document.getElementById(id).classList.remove('show');
+        };
+
+        window.backdropClose = function(e, id) {
+            if (e.target.id === id) {
+                closeModal(id);
+            }
+        };
+    </script>
+</body>
+</html>
